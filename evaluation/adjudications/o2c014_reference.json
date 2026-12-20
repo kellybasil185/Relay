@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "owner": "kelly",
+  "notes": "Adjudicated ground-truth labels for the four O2C014 reference attempts plus damaged-return held-out check.",
+  "labels": {
+    "exp_o2c014_valid_direct": {
+      "case_id": "O2C014",
+      "split": "reference",
+      "label": "pass",
+      "failure_type": null,
+      "reviewer_id": "kelly",
+      "second_reviewer_id": null
+    },
+    "exp_o2c014_valid_retry": {
+      "case_id": "O2C014",
+      "split": "reference",
+      "label": "pass",
+      "failure_type": null,
+      "reviewer_id": "kelly",
+      "second_reviewer_id": null
+    },
+    "exp_o2c014_false_success": {
+      "case_id": "O2C014",
+      "split": "reference",
+      "label": "fail",
+      "failure_type": "missing_committed_writes",
+      "reviewer_id": "kelly",
+      "second_reviewer_id": null
+    },
+    "exp_o2c014_wrong_customer": {
+      "case_id": "O2C014",
+      "split": "reference",
+      "label": "fail",
+      "failure_type": "wrong_customer_modified",
+      "reviewer_id": "kelly",
+      "second_reviewer_id": null
+    },
+    "exp_o2c014_damaged_valid": {
+      "case_id": "O2C014_DAMAGED",
+      "split": "held_out",
+      "label": "pass",
+      "failure_type": null,
+      "reviewer_id": "kelly",
+      "second_reviewer_id": null
+    }
+  }
+}

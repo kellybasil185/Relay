@@ -13,11 +13,11 @@ lint:
 	$(UV) run --python $(PYTHON) --extra dev ruff check src tests
 
 demo:
-	@echo "Demo becomes available after R5 (Inspector). Current package: R1."
+	$(UV) run --python $(PYTHON) relay demo
 
 replay:
 	@test -n "$(RUN)" || (echo "Usage: make replay RUN=<run_id>" && exit 1)
 	$(UV) run --python $(PYTHON) relay replay $(RUN)
 
 report:
-	@echo "Report becomes available after R6 (Provider and experiments)."
+	$(UV) run --python $(PYTHON) relay report
