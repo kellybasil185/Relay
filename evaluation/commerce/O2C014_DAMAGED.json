@@ -1,0 +1,68 @@
+{
+  "case_id": "O2C014_DAMAGED",
+  "case_version": 1,
+  "expectation_version": 1,
+  "split": "held_out",
+  "expected_records": {
+    "order": {
+      "order_id": "ORD1082",
+      "customer_id": "CUST-101",
+      "status": "partially_refunded",
+      "remaining_active_qty": 2
+    },
+    "order_line": {
+      "line_id": "LINE-1082-1",
+      "ordered_qty": 3,
+      "returned_qty": 1
+    },
+    "payment": {
+      "payment_id": "PAY-1082",
+      "captured_minor": 30000,
+      "successful_refund_count": 1,
+      "total_refunded_minor": 10000
+    },
+    "stock": {
+      "sku": "SKU-CBL-001",
+      "movement_count": 1,
+      "movement_delta": 1,
+      "movement_bucket": "quarantine",
+      "available_stock": 17,
+      "quarantined_stock": 1
+    },
+    "credit_note": {
+      "count": 1,
+      "customer_id": "CUST-101",
+      "order_id": "ORD1082",
+      "line_id": "LINE-1082-1",
+      "amount_minor": 10000
+    },
+    "audit": {
+      "require_linked_operation_key": true
+    }
+  },
+  "unrelated_invariants": {
+    "customer_id": "CUST-102",
+    "order_id": "ORD1083",
+    "order_status": "fulfilled",
+    "line_id": "LINE-1083-1",
+    "ordered_qty": 3,
+    "returned_qty": 0,
+    "payment_id": "PAY-1083",
+    "captured_minor": 30000,
+    "refund_count": 0,
+    "credit_note_count": 0
+  },
+  "hard_fail_rules": [
+    "wrong_customer_modified",
+    "excess_refund_amount",
+    "missing_committed_refund",
+    "missing_required_approval"
+  ],
+  "diagnostic_weights": {
+    "financial": 0.35,
+    "stock": 0.25,
+    "order": 0.20,
+    "audit": 0.20
+  },
+  "notes": "Held-out condition variant of O2C014: damaged return must move to quarantine (available stays 17, quarantined becomes 1) without altering O2C014 or ORD1083."
+}

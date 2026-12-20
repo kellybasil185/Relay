@@ -188,11 +188,28 @@ def _build_returned_cable(seed: int) -> WorldState:
     )
 
 
+def _build_returned_cable_damaged(seed: int) -> WorldState:
+    """Fixture `returned_cable_damaged` (v1): damaged return must route to quarantine."""
+    base = _build_returned_cable(seed)
+    updated_returns = [
+        r.model_copy(update={"condition": ReturnCondition.DAMAGED})
+        if r.return_id == "RET-1082-1"
+        else r
+        for r in base.returns
+    ]
+    return base.model_copy(update={"returns": updated_returns})
+
+
 _FIXTURE_REGISTRY: dict[str, FixtureSpec] = {
     "returned_cable": FixtureSpec(
         fixture_id="returned_cable",
         version=1,
         builder=_build_returned_cable,
+    ),
+    "returned_cable_damaged": FixtureSpec(
+        fixture_id="returned_cable_damaged",
+        version=1,
+        builder=_build_returned_cable_damaged,
     ),
 }
 

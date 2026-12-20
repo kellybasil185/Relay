@@ -9,7 +9,7 @@ Updated at each package handover so another session can resume cleanly.
 | R1 Contracts and fixtures | Complete (`22 passed`, lint clean) | Invalid tools fail schema validation. Reset produces identical canonical snapshots. |
 | R2 Commerce service | Complete (`14 passed`, full suite `36 passed`, lint clean) | Refund, retry and concurrent stock tests preserve all balances. |
 | R3 Runner and replay | Complete (`6 passed`, full suite `42 passed`, lint clean) | Scripted actions run against a stub. Replay identifies a deliberately changed event. |
-| R4 Graders | Blocked on R2 and R3 | Both valid paths pass. Wrong account and missing writes fail with row evidence. |
+| R4 Graders | Complete (`5 passed`, full suite `47 passed`, lint clean) | Both valid paths pass. Wrong account and missing writes fail with row evidence. |
 | R5 Inspector | Prototype unblocked (full integration blocked on R4) | Build against example events first. Browser test opens a real disagreement and records a decision. |
 | R6 Provider and experiments | Blocked on R4 | Export a reproducible comparison with denominators and case IDs. |
 | R7 Learning extension | Blocked on R4 | Compare a trained policy with a baseline using a held out case set. |
@@ -41,3 +41,11 @@ Updated at each package handover so another session can resume cleanly.
 - Wired `relay replay <run_id>` CLI command and `make replay RUN=<id>`.
 - Added R3 acceptance tests `tests/replay/test_r3_runner_and_replay.py` (6 passed; full suite 42 passed).
 - Next unblocked package: **R4 (Graders)**.
+
+### 2026-12-20 — Package R4 (Graders, rewards, and damaged-return variant)
+- Implemented `CompositeStateGrader` (`state.py`, `process.py`, `aggregate.py`) with row-level `EvidencePointer`s, `35/25/20/20` diagnostic weight renormalization, hard-fail overrides, `REVIEW` on missing evidence, and `INVALID` on infrastructure/provider errors.
+- Implemented blind `TranscriptOnlyJudge` (no DB access) and `EvidenceAwareJudge` with prompt version and input recording.
+- Implemented independent versioned reward policies (`BinaryRewardPolicy`, `WeightedDiagnosticRewardPolicy`, `ConstrainedRewardPolicy`) in `src/relay/rewards/policies.py`.
+- Added `O2C014_DAMAGED` held-out condition variant (`returned_cable_damaged` fixture) demonstrating quarantine stock movement without altering `O2C014`.
+- Added R4 acceptance tests `tests/grading/test_r4_graders_and_rewards.py` (5 passed; full suite 47 passed).
+- Next unblocked packages: **R5 (Inspector)**, **R6 (Provider and experiments)**, **R7 (Learning extension)**.

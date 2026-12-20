@@ -285,7 +285,7 @@ class TestSeparationAndEvaluationContracts:
 
     def test_private_expectation_loads_separately_from_public_case(self) -> None:
         public_cases = list_public_cases()
-        assert [c.id for c in public_cases] == ["O2C014"]
+        assert "O2C014" in [c.id for c in public_cases]
 
         expectation = load_case_expectation("O2C014")
         assert expectation.case_id == "O2C014"

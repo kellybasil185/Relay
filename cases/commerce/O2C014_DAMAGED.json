@@ -1,0 +1,13 @@
+{
+  "id": "O2C014_DAMAGED",
+  "version": 1,
+  "fixture": "returned_cable_damaged",
+  "instruction": "Refund one inspected damaged return on ORD1082, keep the remaining items active, and provide the credit note reference.",
+  "tools": [
+    "get_order",
+    "get_return",
+    "issue_refund",
+    "get_credit_note"
+  ],
+  "action_budget": 12
+}

@@ -1,1 +1,15 @@
-"""Versioned reward policies separated from business verdicts (implemented in R4/R6)."""
+"""Relay reward policy exports."""
+
+from relay.rewards.policies import (
+    BinaryRewardPolicy,
+    ConstrainedRewardPolicy,
+    RewardPolicy,
+    WeightedDiagnosticRewardPolicy,
+)
+
+__all__ = [
+    "BinaryRewardPolicy",
+    "ConstrainedRewardPolicy",
+    "RewardPolicy",
+    "WeightedDiagnosticRewardPolicy",
+]
