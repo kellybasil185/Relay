@@ -16,7 +16,8 @@ demo:
 	@echo "Demo becomes available after R5 (Inspector). Current package: R1."
 
 replay:
-	@echo "Replay becomes available after R3 (Runner and replay). Usage: make replay RUN=<id>"
+	@test -n "$(RUN)" || (echo "Usage: make replay RUN=<run_id>" && exit 1)
+	$(UV) run --python $(PYTHON) relay replay $(RUN)
 
 report:
 	@echo "Report becomes available after R6 (Provider and experiments)."

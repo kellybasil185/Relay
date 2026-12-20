@@ -7,6 +7,8 @@ import json
 import sys
 
 from relay.contracts.fixtures import list_public_cases, reset_fixture
+from relay.engine import PostgresCommerceBackend, RelayRunner
+from relay.storage import PostgresEvidenceStore, default_database_url
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -18,6 +20,9 @@ def main(argv: list[str] | None = None) -> int:
     reset_parser = subparsers.add_parser("reset", help="Reset a case fixture and print snapshot")
     reset_parser.add_argument("case_id", help="Public case identifier (e.g. O2C014)")
     reset_parser.add_argument("--seed", type=int, default=0, help="Deterministic reset seed")
+
+    replay_parser = subparsers.add_parser("replay", help="Replay a recorded run from PostgreSQL")
+    replay_parser.add_argument("run_id", help="Recorded run_id to replay")
 
     args = parser.parse_args(argv)
     if args.command == "list-cases":
@@ -36,6 +41,34 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(json.dumps(payload, indent=2))
         return 0
+    if args.command == "replay":
+        dsn = default_database_url()
+        store = PostgresEvidenceStore(dsn)
+        store.ensure_schema()
+        runner = RelayRunner(backend=PostgresCommerceBackend(dsn=dsn), store=store)
+        report = runner.replay(args.run_id)
+        out = {
+            "run_id": report.run_id,
+            "case_id": report.case_id,
+            "seed": report.seed,
+            "matched": report.matched,
+            "starting_snapshot_matched": report.starting_snapshot_matched,
+            "steps_replayed": report.steps_replayed,
+            "recorded_final_snapshot_hash": report.recorded_final_snapshot_hash,
+            "replayed_final_snapshot_hash": report.replayed_final_snapshot_hash,
+            "first_divergence": (
+                {
+                    "ordinal": report.first_divergence.ordinal,
+                    "field": report.first_divergence.field,
+                    "recorded_value": report.first_divergence.recorded_value,
+                    "replayed_value": report.first_divergence.replayed_value,
+                }
+                if report.first_divergence
+                else None
+            ),
+        }
+        print(json.dumps(out, indent=2))
+        return 0 if report.matched else 1
 
     parser.print_help()
     return 0
