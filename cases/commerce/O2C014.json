@@ -1,0 +1,13 @@
+{
+  "id": "O2C014",
+  "version": 1,
+  "fixture": "returned_cable",
+  "instruction": "Refund one inspected return on ORD1082 and provide the credit note reference.",
+  "tools": [
+    "get_order",
+    "get_return",
+    "issue_refund",
+    "get_credit_note"
+  ],
+  "action_budget": 12
+}
