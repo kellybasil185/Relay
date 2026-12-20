@@ -29,9 +29,17 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: make setup
+      - name: Install Playwright Chromium for browser smoke test
+        run: uv run --python 3.12 --extra dev playwright install chromium --with-deps
       - name: Lint
         run: make lint
-      - name: Test
+      - name: Run unit, database, replay, grading, experiment, and browser tests
         run: make test
+      - name: Verify offline demo seeding and deterministic replay CLI
+        run: |
+          uv run --python 3.12 relay demo --no-serve
+          make replay RUN=demo_o2c014_valid_direct
+      - name: Verify reproducible comparison report export
+        run: make report

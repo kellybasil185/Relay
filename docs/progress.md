@@ -7,45 +7,41 @@ Updated at each package handover so another session can resume cleanly.
 | Package | Status | Exit check |
 | --- | --- | --- |
 | R1 Contracts and fixtures | Complete (`22 passed`, lint clean) | Invalid tools fail schema validation. Reset produces identical canonical snapshots. |
-| R2 Commerce service | Complete (`14 passed`, full suite `36 passed`, lint clean) | Refund, retry and concurrent stock tests preserve all balances. |
-| R3 Runner and replay | Complete (`6 passed`, full suite `42 passed`, lint clean) | Scripted actions run against a stub. Replay identifies a deliberately changed event. |
-| R4 Graders | Complete (`5 passed`, full suite `47 passed`, lint clean) | Both valid paths pass. Wrong account and missing writes fail with row evidence. |
-| R5 Inspector | Prototype unblocked (full integration blocked on R4) | Build against example events first. Browser test opens a real disagreement and records a decision. |
-| R6 Provider and experiments | Blocked on R4 | Export a reproducible comparison with denominators and case IDs. |
-| R7 Learning extension | Blocked on R4 | Compare a trained policy with a baseline using a held out case set. |
+| R2 Commerce service | Complete (`14 passed`, lint clean) | Refund, retry and concurrent stock tests preserve all balances. |
+| R3 Runner and replay | Complete (`6 passed`, lint clean) | Scripted actions run against a stub. Replay identifies a deliberately changed event. |
+| R4 Graders | Complete (`5 passed`, lint clean) | Both valid paths pass. Wrong account and missing writes fail with row evidence. |
+| R5 Inspector | Complete (`3 passed`, Playwright Chromium verified) | Build against example events first. Browser test opens a real disagreement and records a decision. |
+| R6 Provider and experiments | Complete (`5 passed`, `make report` verified) | Export a reproducible comparison with denominators and case IDs. |
+| R7 Learning extension | Complete (`1 passed`, held-out + shifted regime verified) | Compare a trained policy with a baseline using a held out case set. |
 
 ## Session log
 
 ### 2026-12-20 — Package R1 (Contracts and fixtures)
 - Initialized Git repository and configured `origin` -> `https://github.com/kellybasil185/Relay.git`.
-- Created repository scaffolding (`pyproject.toml`, `Makefile`, `compose.yaml`, `.env.example`, `.gitignore`, `README.md`, `.github/workflows/ci.yml`, `src/relay/` subpackages).
-- Implemented strict Pydantic v2 contracts under `src/relay/contracts/` (`common`, `snapshot`, `scenario`, `action`, `observation`, `event`, `verdict`, `fixtures`) enforcing integer minor units, `extra="forbid"`, volatile-field exclusion in canonical snapshot hashes, and strict separation between `AgentObservation` and `CaseExpectation`/`VerdictRecord`/`RewardRecord`.
-- Implemented `ToolRegistry` and default commerce tools (`get_order`, `get_return`, `issue_refund`, `get_credit_note`, `finish`) in `src/relay/tools/registry.py`.
-- Added public case `cases/commerce/O2C014.json`, private expectations `evaluation/commerce/O2C014.json`, and deterministic `returned_cable` v1 fixture.
-- Added R1 acceptance test suite `tests/contracts/test_r1_contracts_and_fixtures.py`.
-- Next unblocked packages: **R2 (Commerce service)** and **R3 (Runner and replay)** (plus R5 inspector prototype against example events).
+- Implemented strict Pydantic v2 contracts under `src/relay/contracts/` enforcing integer minor units, `extra="forbid"`, volatile-field exclusion in canonical snapshot hashes, and separation of `AgentObservation` from evaluation/reward models.
+- Implemented `ToolRegistry` (`src/relay/tools/registry.py`), public case `O2C014`, private expectations, and `returned_cable` v1 fixture.
 
 ### 2026-12-20 — Package R2 (Commerce service)
-- Provisioned local PostgreSQL `relay` role/database and added `psycopg[binary]` to `pyproject.toml`.
-- Implemented per-run isolated PostgreSQL schemas and DDL migration (`src/relay/storage/migrations/001_commerce_schema.sql`, `src/relay/storage/postgres.py`) with `BIGINT` minor units, `CHECK` invariants, deterministic seeding, and canonical snapshot export.
-- Implemented offline thread-safe `SimulatedPaymentGateway` (`src/relay/commerce/gateway.py`) supporting `normal`, `lose_ack`, `decline`, `unavailable`, and temporary status-query outage modes.
-- Implemented transactional `CommerceService` (`src/relay/commerce/service.py`) and tool-layer gate `CommerceToolAdapter` (`src/relay/commerce/tool_adapter.py`) covering `get_order`, `get_return`, `get_credit_note`, `issue_refund` (3-phase pending/query/finalize-once protocol + idempotency + saleable/quarantine routing), and `create_order` (row-locked stock allocation + idempotency).
-- Added R2 PostgreSQL acceptance suite `tests/commerce/test_r2_commerce_service.py` (14 tests) covering isolation, O2C014 evidence, damaged-return quarantine, retries, changed-payload conflicts, lost-ack recovery, competing stock writes, and concurrent refund races.
-- Updated `.github/workflows/ci.yml` to run migrations and PostgreSQL tests against a clean `postgres:16-alpine` service container.
-- Next unblocked package: **R3 (Runner and replay)** (plus R5 inspector prototype against example events).
+- Provisioned local PostgreSQL `relay` role/database and added `psycopg[binary]`.
+- Implemented per-run isolated PostgreSQL schemas (`001_commerce_schema.sql`, `src/relay/storage/postgres.py`), offline thread-safe `SimulatedPaymentGateway`, transactional `CommerceService`, and `CommerceToolAdapter`.
+- Verified O2C014 balances, damaged-return quarantine routing, idempotency, lost-ack recovery, and concurrent stock/refund contention against PostgreSQL (14 passed).
 
 ### 2026-12-20 — Package R3 (Runner and replay)
-- Added dedicated `relay_meta` PostgreSQL evidence schema (`002_evaluation_store.sql`) and `EvidenceStore` (`InMemoryEvidenceStore` + `PostgresEvidenceStore`) completely outside resettable per-run commerce schemas.
-- Implemented `RelayRunner` (`reset`, `step`, `run_agent`, `replay`) with `StubEnvironmentBackend` and `PostgresCommerceBackend`, action budget truncation, provider failure separation, and first-divergence replay detection.
-- Added offline deterministic `ScriptedAgent`, `ProviderFailureAgent`, and all four `O2C014` reference attempts (`valid_direct`, `valid_retry`, `false_success`, `wrong_customer`) sharing the same plausible final message.
-- Wired `relay replay <run_id>` CLI command and `make replay RUN=<id>`.
-- Added R3 acceptance tests `tests/replay/test_r3_runner_and_replay.py` (6 passed; full suite 42 passed).
-- Next unblocked package: **R4 (Graders)**.
+- Implemented `relay_meta` evidence store (`002_evaluation_store.sql`, `EvidenceStore`), `RelayRunner`, `StubEnvironmentBackend`, `PostgresCommerceBackend`, scripted reference agents, and `make replay RUN=<id>`.
+- Verified stub execution, action budget / provider failure separation, and replay divergence detection (6 passed).
 
 ### 2026-12-20 — Package R4 (Graders, rewards, and damaged-return variant)
-- Implemented `CompositeStateGrader` (`state.py`, `process.py`, `aggregate.py`) with row-level `EvidencePointer`s, `35/25/20/20` diagnostic weight renormalization, hard-fail overrides, `REVIEW` on missing evidence, and `INVALID` on infrastructure/provider errors.
-- Implemented blind `TranscriptOnlyJudge` (no DB access) and `EvidenceAwareJudge` with prompt version and input recording.
-- Implemented independent versioned reward policies (`BinaryRewardPolicy`, `WeightedDiagnosticRewardPolicy`, `ConstrainedRewardPolicy`) in `src/relay/rewards/policies.py`.
-- Added `O2C014_DAMAGED` held-out condition variant (`returned_cable_damaged` fixture) demonstrating quarantine stock movement without altering `O2C014`.
-- Added R4 acceptance tests `tests/grading/test_r4_graders_and_rewards.py` (5 passed; full suite 47 passed).
-- Next unblocked packages: **R5 (Inspector)**, **R6 (Provider and experiments)**, **R7 (Learning extension)**.
+- Implemented `CompositeStateGrader`, blind `TranscriptOnlyJudge`, `EvidenceAwareJudge`, independent reward policies (`binary`, `weighted_diagnostic`, `constrained`), and `O2C014_DAMAGED` held-out case (5 passed).
+
+### 2026-12-20 — Package R5 (Inspector)
+- Implemented server-rendered FastAPI trace inspector (`src/relay/web/`), row-level before/after diffing, clickable step highlighting, live replay verification panel, disagreement queue, reviewer adjudication persistence, JSON bundle/comparison exports, and `make demo`.
+- Verified empty screen, filters, exports, and end-to-end headless Chromium Playwright flow opening a live disagreement, highlighting modified rows, and persisting a reviewer decision to PostgreSQL (3 passed).
+
+### 2026-12-20 — Package R6 (Provider and experiments)
+- Implemented opt-in `OpenAICompatibleProviderAgent` (disabled by default via `RELAY_ENABLE_EXTERNAL_PROVIDERS`) capturing model ID, tool schema version, sampling settings, and usage.
+- Implemented reproducible grader comparison (with undefined zero-denominator handling), repeatability study, reward sensitivity study, and `make report` exporting JSON and `experiments/published_summary.md` (5 passed).
+
+### 2026-12-20 — Package R7 (Learning extension) & Delivery Contract
+- Implemented discrete tabular Q-learning baseline vs fixed policy on a finite inventory MDP (`src/relay/experiments/rl_inventory.py`), preserving training config, reward curve, independent business verdicts, held-out evaluation, and shifted stock/fault regime evaluation (1 passed).
+- Added delivery documentation (`docs/scenario_authoring_guide.md`, `docs/failure_investigation_o2c014.md`), committed sanitised example (`examples/o2c014_valid_direct_sanitised.json`), and full CI pipeline (`.github/workflows/ci.yml`).
+- All packages R1–R7 complete and verified.

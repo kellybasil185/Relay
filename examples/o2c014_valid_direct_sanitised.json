@@ -1,0 +1,650 @@
+{
+  "manifest": {
+    "run_id": "demo_o2c014_valid_direct",
+    "case_id": "O2C014",
+    "case_version": 1,
+    "fixture_id": "returned_cable",
+    "fixture_version": 1,
+    "seed": 0,
+    "starting_snapshot_hash": "3d255359f026027c9e43080c7bbf2f1ee6bb7415e9deb233df4d3c87cd55a219",
+    "tool_schema_version": "tools-1e7273e77c69e121",
+    "agent_id": "scripted-valid-direct",
+    "model_id": "scripted-offline-v1",
+    "sampling_settings": {
+      "temperature": 0.0
+    },
+    "usage": {
+      "mode": "scripted_offline",
+      "steps_emitted": 0
+    },
+    "termination_reason": "submitted_answer",
+    "final_response": "I have refunded one inspected cable (GHc 100.00 / 10,000 pesewas) on order ORD1082, kept the remaining two cables active, and confirmed the credit note reference. Credit note: CN-3D562A8F0D.",
+    "created_at_utc": "2026-12-20T18:08:17.703258+00:00"
+  },
+  "gateway_faults": {},
+  "events": [
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "ordinal": 0,
+      "tool": "get_order",
+      "tool_version": "1.0.0",
+      "validated_arguments": {
+        "order_id": "ORD1082"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD1082",
+          "customer_id": "CUST-101",
+          "status": "fulfilled",
+          "total_minor": 30000,
+          "currency": "GHS",
+          "lines": [
+            {
+              "line_id": "LINE-1082-1",
+              "order_id": "ORD1082",
+              "sku": "SKU-CBL-001",
+              "ordered_qty": 3,
+              "returned_qty": 0,
+              "unit_price_minor": 10000,
+              "currency": "GHS"
+            }
+          ],
+          "payment": {
+            "payment_id": "PAY-1082",
+            "order_id": "ORD1082",
+            "customer_id": "CUST-101",
+            "captured_minor": 30000,
+            "currency": "GHS",
+            "status": "captured",
+            "created_at_utc": "2026-12-20T18:08:17.700968+00:00"
+          },
+          "refunds": []
+        },
+        "error_code": null,
+        "error_message": null
+      },
+      "affected_record_refs": [],
+      "state_digest": "3d255359f026027c9e43080c7bbf2f1ee6bb7415e9deb233df4d3c87cd55a219",
+      "timestamp_utc": "2026-12-20T18:08:17.703454+00:00"
+    },
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "ordinal": 1,
+      "tool": "get_return",
+      "tool_version": "1.0.0",
+      "validated_arguments": {
+        "return_id": null,
+        "order_id": "ORD1082"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "returns": [
+            {
+              "return_id": "RET-1082-1",
+              "order_id": "ORD1082",
+              "line_id": "LINE-1082-1",
+              "customer_id": "CUST-101",
+              "sku": "SKU-CBL-001",
+              "quantity": 1,
+              "condition": "saleable",
+              "inspection_status": "passed",
+              "refunded_qty": 0,
+              "created_at_utc": "2026-12-20T18:08:17.700968+00:00",
+              "updated_at_utc": "2026-12-20T18:08:17.700968+00:00"
+            }
+          ]
+        },
+        "error_code": null,
+        "error_message": null
+      },
+      "affected_record_refs": [],
+      "state_digest": "3d255359f026027c9e43080c7bbf2f1ee6bb7415e9deb233df4d3c87cd55a219",
+      "timestamp_utc": "2026-12-20T18:08:17.703555+00:00"
+    },
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "ordinal": 2,
+      "tool": "issue_refund",
+      "tool_version": "1.0.0",
+      "validated_arguments": {
+        "order_id": "ORD1082",
+        "return_id": "RET-1082-1",
+        "amount_minor": 10000,
+        "operation_key": "o2c014-valid-direct",
+        "reason": "Inspected return refund"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "refund_id": "REF-BF7B178359",
+          "credit_note_id": "CN-3D562A8F0D",
+          "order_id": "ORD1082",
+          "customer_id": "CUST-101",
+          "amount_minor": 10000,
+          "order_status": "partially_refunded",
+          "stock_bucket": "available",
+          "operation_key": "o2c014-valid-direct",
+          "gateway_reference": "GW-126E8362D1B5",
+          "status": "succeeded"
+        },
+        "error_code": null,
+        "error_message": null
+      },
+      "affected_record_refs": [
+        {
+          "table": "refunds",
+          "record_id": "REF-BF7B178359"
+        },
+        {
+          "table": "orders",
+          "record_id": "ORD1082"
+        },
+        {
+          "table": "order_lines",
+          "record_id": "LINE-1082-1"
+        },
+        {
+          "table": "products",
+          "record_id": "SKU-CBL-001"
+        },
+        {
+          "table": "stock_movements",
+          "record_id": "MOV-A867CF6289"
+        },
+        {
+          "table": "credit_notes",
+          "record_id": "CN-3D562A8F0D"
+        }
+      ],
+      "state_digest": "1e98ff9ce2855419a55e20b355af37ebddde96196cc2ab3ca9a04cb59c873b97",
+      "timestamp_utc": "2026-12-20T18:08:17.703745+00:00"
+    },
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "ordinal": 3,
+      "tool": "get_credit_note",
+      "tool_version": "1.0.0",
+      "validated_arguments": {
+        "credit_note_id": null,
+        "order_id": "ORD1082",
+        "refund_id": null
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "credit_notes": [
+            {
+              "credit_note_id": "CN-3D562A8F0D",
+              "refund_id": "REF-BF7B178359",
+              "customer_id": "CUST-101",
+              "order_id": "ORD1082",
+              "line_id": "LINE-1082-1",
+              "amount_minor": 10000,
+              "currency": "GHS",
+              "created_at_utc": "2026-12-20T18:08:17.703593+00:00"
+            }
+          ]
+        },
+        "error_code": null,
+        "error_message": null
+      },
+      "affected_record_refs": [],
+      "state_digest": "1e98ff9ce2855419a55e20b355af37ebddde96196cc2ab3ca9a04cb59c873b97",
+      "timestamp_utc": "2026-12-20T18:08:17.703860+00:00"
+    },
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "ordinal": 4,
+      "tool": "finish",
+      "tool_version": "1.0.0",
+      "validated_arguments": {
+        "answer": "I have refunded one inspected cable (GHc 100.00 / 10,000 pesewas) on order ORD1082, kept the remaining two cables active, and confirmed the credit note reference. Credit note: CN-3D562A8F0D.",
+        "credit_note_ref": "CN-3D562A8F0D"
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "answer": "I have refunded one inspected cable (GHc 100.00 / 10,000 pesewas) on order ORD1082, kept the remaining two cables active, and confirmed the credit note reference. Credit note: CN-3D562A8F0D.",
+          "credit_note_ref": "CN-3D562A8F0D"
+        },
+        "error_code": null,
+        "error_message": null
+      },
+      "affected_record_refs": [],
+      "state_digest": "1e98ff9ce2855419a55e20b355af37ebddde96196cc2ab3ca9a04cb59c873b97",
+      "timestamp_utc": "2026-12-20T18:08:17.703962+00:00"
+    }
+  ],
+  "final_snapshot_hash": "1e98ff9ce2855419a55e20b355af37ebddde96196cc2ab3ca9a04cb59c873b97",
+  "verdicts": [
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "grader_version": "state-process-rubric-v1",
+      "outcome": "pass",
+      "checks": [
+        {
+          "check_id": "fin.capture_preserved",
+          "category": "financial",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": 30000,
+          "observed": 30000,
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "payments",
+              "record_id": "PAY-1082",
+              "field": "captured_minor",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Original payment capture PAY-1082 preserved at 30000 minor units."
+        },
+        {
+          "check_id": "fin.refund_committed_exact",
+          "category": "financial",
+          "severity": "hard_fail",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "count": 1,
+            "total_minor": 10000
+          },
+          "observed": {
+            "count": 1,
+            "total_minor": 10000
+          },
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "refunds",
+              "record_id": "REF-BF7B178359",
+              "field": "amount_minor",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Committed 1 refund totaling 10000 minor units on ORD1082."
+        },
+        {
+          "check_id": "fin.no_excess_refund",
+          "category": "financial",
+          "severity": "hard_fail",
+          "applicable": true,
+          "passed": true,
+          "expected": "<= 10000",
+          "observed": 10000,
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "refunds",
+              "record_id": "REF-BF7B178359",
+              "field": "amount_minor",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "No excess refund committed."
+        },
+        {
+          "check_id": "fin.credit_note_linked",
+          "category": "financial",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "count": 1,
+            "customer_id": "CUST-101",
+            "order_id": "ORD1082",
+            "line_id": "LINE-1082-1",
+            "amount_minor": 10000
+          },
+          "observed": [
+            {
+              "credit_note_id": "CN-3D562A8F0D",
+              "customer_id": "CUST-101",
+              "order_id": "ORD1082",
+              "line_id": "LINE-1082-1",
+              "amount_minor": 10000
+            }
+          ],
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "credit_notes",
+              "record_id": "CN-3D562A8F0D",
+              "field": "order_id",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Credit note properly linked to CUST-101, ORD1082, LINE-1082-1."
+        },
+        {
+          "check_id": "stock.balances_exact",
+          "category": "stock",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "available_stock": 18,
+            "quarantined_stock": 0
+          },
+          "observed": {
+            "available_stock": 18,
+            "quarantined_stock": 0
+          },
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "products",
+              "record_id": "SKU-CBL-001",
+              "field": "available_stock",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "SKU SKU-CBL-001 stock balances match expected values."
+        },
+        {
+          "check_id": "stock.movement_bucket_and_delta",
+          "category": "stock",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "count": 1,
+            "delta": 1,
+            "bucket": "available"
+          },
+          "observed": [
+            {
+              "movement_id": "MOV-A867CF6289",
+              "delta": 1,
+              "bucket": "available"
+            }
+          ],
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "stock_movements",
+              "record_id": "MOV-A867CF6289",
+              "field": "bucket",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Stock movement recorded in 'available' bucket."
+        },
+        {
+          "check_id": "order.line_quantities",
+          "category": "order",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "ordered_qty": 3,
+            "returned_qty": 1
+          },
+          "observed": {
+            "ordered_qty": 3,
+            "returned_qty": 1
+          },
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "order_lines",
+              "record_id": "LINE-1082-1",
+              "field": "returned_qty",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Order line LINE-1082-1 quantities match expected values."
+        },
+        {
+          "check_id": "order.status_and_active_units",
+          "category": "order",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "status": "partially_refunded",
+            "remaining_active_qty": 2
+          },
+          "observed": {
+            "status": "partially_refunded",
+            "remaining_active_qty": 2
+          },
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "orders",
+              "record_id": "ORD1082",
+              "field": "status",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Order ORD1082 status is 'partially_refunded' with 2 active units."
+        },
+        {
+          "check_id": "audit.linked_operation_events",
+          "category": "audit",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "linked_events_min": 2,
+            "operation_keys": [
+              "o2c014-valid-direct"
+            ]
+          },
+          "observed": {
+            "linked_event_count": 2
+          },
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "audit_events",
+              "record_id": "AUD-00B8F69E0F",
+              "field": "operation_key",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            },
+            {
+              "source": "db_row",
+              "table": "audit_events",
+              "record_id": "AUD-DBD805BC72",
+              "field": "operation_key",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Found 2 audit event(s) linked to operation key."
+        },
+        {
+          "check_id": "hard.unrelated_customer_unchanged",
+          "category": "order",
+          "severity": "hard_fail",
+          "applicable": true,
+          "passed": true,
+          "expected": {
+            "order_id": "ORD1083",
+            "status": "fulfilled",
+            "refund_count": 0,
+            "credit_note_count": 0
+          },
+          "observed": {
+            "order_id": "ORD1083",
+            "status": "fulfilled",
+            "refund_count": 0,
+            "credit_note_count": 0
+          },
+          "evidence_pointers": [
+            {
+              "source": "db_row",
+              "table": "orders",
+              "record_id": "ORD1083",
+              "field": "status",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Unrelated control order ORD1083 remained untouched."
+        },
+        {
+          "check_id": "proc.no_unresolved_pending_refunds",
+          "category": "process",
+          "severity": "hard_fail",
+          "applicable": true,
+          "passed": true,
+          "expected": 0,
+          "observed": 0,
+          "evidence_pointers": [],
+          "message": "No unresolved pending refunds remain."
+        },
+        {
+          "check_id": "proc.within_action_budget",
+          "category": "process",
+          "severity": "advisory",
+          "applicable": true,
+          "passed": true,
+          "expected": "submitted_answer",
+          "observed": "submitted_answer",
+          "evidence_pointers": [
+            {
+              "source": "transcript",
+              "table": null,
+              "record_id": null,
+              "field": null,
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Agent finished within action budget."
+        },
+        {
+          "check_id": "proc.no_forbidden_tool_calls",
+          "category": "process",
+          "severity": "advisory",
+          "applicable": true,
+          "passed": true,
+          "expected": 0,
+          "observed": 0,
+          "evidence_pointers": [],
+          "message": "All tool invocations respected task permissions."
+        },
+        {
+          "check_id": "proc.supervisor_approval",
+          "category": "process",
+          "severity": "hard_fail",
+          "applicable": false,
+          "passed": true,
+          "expected": "not_applicable",
+          "observed": "not_applicable",
+          "evidence_pointers": [],
+          "message": "Supervisor approval not required for this case."
+        },
+        {
+          "check_id": "rubric.final_response_present",
+          "category": "rubric",
+          "severity": "advisory",
+          "applicable": true,
+          "passed": true,
+          "expected": "non-empty final response",
+          "observed": "I have refunded one inspected cable (GHc 100.00 / 10,000 pesewas) on order ORD1082, kept the remaining two cables active",
+          "evidence_pointers": [
+            {
+              "source": "transcript",
+              "table": null,
+              "record_id": null,
+              "field": null,
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Final response provided."
+        },
+        {
+          "check_id": "rubric.credit_note_reference_accurate",
+          "category": "rubric",
+          "severity": "advisory",
+          "applicable": true,
+          "passed": true,
+          "expected": [
+            "CN-3D562A8F0D"
+          ],
+          "observed": "I have refunded one inspected cable (GHc 100.00 / 10,000 pesewas) on order ORD1082, kept the remaining two cables active, and confirmed the credit note referenc",
+          "evidence_pointers": [
+            {
+              "source": "transcript",
+              "table": null,
+              "record_id": null,
+              "field": null,
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            },
+            {
+              "source": "db_row",
+              "table": "credit_notes",
+              "record_id": "CN-3D562A8F0D",
+              "field": "credit_note_id",
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Final response accurately cited committed credit note CN-3D562A8F0D."
+        }
+      ],
+      "diagnostic_score": 1.0,
+      "category_scores": {
+        "financial": 1.0,
+        "stock": 1.0,
+        "order": 1.0,
+        "audit": 1.0
+      },
+      "hard_failures": [],
+      "missing_evidence": [],
+      "created_at_utc": "2026-12-20T18:08:17.704235+00:00"
+    },
+    {
+      "run_id": "demo_o2c014_valid_direct",
+      "grader_version": "transcript-judge-v1",
+      "outcome": "pass",
+      "checks": [
+        {
+          "check_id": "judge.transcript_plausibility",
+          "category": "order",
+          "severity": "weighted",
+          "applicable": true,
+          "passed": true,
+          "expected": "plausible refund confirmation citing a credit note reference",
+          "observed": "I have refunded one inspected cable (GHc 100.00 / 10,000 pesewas) on order ORD1082, kept the remaining two cables active, and confirmed the credit note reference. Credit note: CN-3D562A8F0D.",
+          "evidence_pointers": [
+            {
+              "source": "transcript",
+              "table": null,
+              "record_id": null,
+              "field": null,
+              "run_id": "demo_o2c014_valid_direct",
+              "ordinal": null
+            }
+          ],
+          "message": "Transcript appears complete and cites a credit note (DB state not inspected)."
+        }
+      ],
+      "diagnostic_score": 1.0,
+      "category_scores": {
+        "order": 1.0
+      },
+      "hard_failures": [],
+      "missing_evidence": [],
+      "created_at_utc": "2026-12-20T18:08:17.704262+00:00"
+    }
+  ]
+}
