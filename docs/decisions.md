@@ -4,7 +4,7 @@ Kelly owns the business rules and evaluation policy. Unresolved policy or enviro
 
 ## D-001: Local PostgreSQL runtime for R2+
 - **Status:** Decided (2026-12-20)
-- **Decision:** Install Docker Desktop and PostgreSQL (`postgresql@16`) locally via Homebrew for Relay (`compose.yaml` uses `postgres:16-alpine`) and future projects.
+- **Decision:** Docker Desktop (`29.10.2`, `/Applications/Docker.app`) and Homebrew PostgreSQL (`19.0`, `/opt/homebrew/bin/psql`) are installed locally for Relay (`compose.yaml` uses `postgres:16-alpine`) and future projects. Start either Docker Desktop (`docker compose up -d`) or `brew services start postgresql@19` when running PostgreSQL-backed tests.
 - **Owner:** Kelly
 
 ## D-002: Unrelated control order `ORD1083` return eligibility in `returned_cable` fixture
