@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Runs — Relay Trace Inspector{% endblock %}
+{% block content %}
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <h1 style="margin:0 0 4px;">Evaluation Runs</h1>
+        <p class="muted" style="margin:0;">Inspect recorded trajectories, database row evidence, grader disagreements, and reviewer decisions.</p>
+      </div>
+      <div>
+        {% if disagreement_count > 0 %}
+          <a href="/disagreements" class="btn btn-primary">Open Disagreement Queue ({{ disagreement_count }})</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="get" action="/" class="filters">
+      <div>
+        <label for="case_id">Task</label>
+        <select name="case_id" id="case_id">
+          <option value="">All tasks</option>
+          {% for c in case_options %}
+            <option value="{{ c }}" {% if filters.case_id == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="agent_id">Agent</label>
+        <select name="agent_id" id="agent_id">
+          <option value="">All agents</option>
+          {% for a in agent_options %}
+            <option value="{{ a }}" {% if filters.agent_id == a %}selected{% endif %}>{{ a }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="grader_version">Grader Version</label>
+        <select name="grader_version" id="grader_version">
+          <option value="">All graders</option>
+          {% for g in grader_options %}
+            <option value="{{ g }}" {% if filters.grader_version == g %}selected{% endif %}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="verdict">Verdict</label>
+        <select name="verdict" id="verdict">
+          <option value="">All verdicts</option>
+          {% for v in verdict_options %}
+            <option value="{{ v }}" {% if filters.verdict == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="/" class="btn">Reset</a>
+      </div>
+    </form>
+  </div>
+
+  {% if not summaries %}
+    <div class="card" id="empty-state">
+      <h2>No evaluation runs found</h2>
+      <p>Generate the four O2C014 reference attempts locally without credentials using:</p>
+      <pre class="mono">make demo</pre>
+      <p class="muted">Or run <span class="mono">uv run --python 3.12 relay demo</span> to populate PostgreSQL and launch the inspector.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Task</th>
+            <th>Agent</th>
+            <th>Primary Verdict</th>
+            <th>Diagnostic</th>
+            <th>Grader Signals</th>
+            <th>Reviews</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in summaries %}
+            <tr>
+              <td class="mono"><a href="/runs/{{ s.stored.manifest.run_id }}">{{ s.stored.manifest.run_id }}</a></td>
+              <td>{{ s.stored.manifest.case_id }} <span class="muted">v{{ s.stored.manifest.case_version }}</span></td>
+              <td>{{ s.stored.manifest.agent_id }}</td>
+              <td>
+                {% if s.primary_verdict %}
+                  <span class="badge badge-{{ s.primary_verdict.outcome.value }}">{{ s.primary_verdict.outcome.value }}</span>
+                {% else %}
+                  <span class="badge badge-invalid">ungraded</span>
+                {% endif %}
+                {% if s.has_disagreement %}
+                  <span class="badge badge-warn">disagreement</span>
+                {% endif %}
+              </td>
+              <td class="mono">
+                {% if s.primary_verdict and s.primary_verdict.diagnostic_score is not none %}
+                  {{ "%.2f"|format(s.primary_verdict.diagnostic_score) }}
+                {% else %}
+                  n/a
+                {% endif %}
+              </td>
+              <td>
+                {% for v in s.all_verdicts %}
+                  <div class="mono">{{ v.grader_version }}: <strong>{{ v.outcome.value }}</strong></div>
+                {% endfor %}
+              </td>
+              <td>{{ s.decision_count }}</td>
+              <td>
+                <a class="btn" href="/runs/{{ s.stored.manifest.run_id }}">Inspect</a>
+                <a class="btn" href="/runs/{{ s.stored.manifest.run_id }}/export">Export JSON</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+{% endblock %}

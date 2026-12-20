@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}{{ stored.manifest.run_id }} — Relay Trace Inspector{% endblock %}
+{% block content %}
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:start; gap:16px;">
+      <div>
+        <h1 style="margin:0 0 6px;">Run <span class="mono">{{ stored.manifest.run_id }}</span></h1>
+        <div class="muted">
+          Task <strong>{{ stored.manifest.case_id }}</strong> (v{{ stored.manifest.case_version }})
+          &middot; Fixture <span class="mono">{{ stored.manifest.fixture_id }}</span>
+          &middot; Seed <span class="mono">{{ stored.manifest.seed }}</span>
+          &middot; Agent <strong>{{ stored.manifest.agent_id }}</strong>
+          &middot; Termination <span class="mono">{{ stored.manifest.termination_reason.value if stored.manifest.termination_reason else "in_progress" }}</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        {% if can_replay %}
+          <a href="/runs/{{ stored.manifest.run_id }}?replay=1" class="btn btn-primary">Verify Replay</a>
+        {% endif %}
+        <a href="/runs/{{ stored.manifest.run_id }}/export" class="btn">Export Case Bundle</a>
+      </div>
+    </div>
+
+    {% if stored.manifest.final_response %}
+      <div style="margin-top:12px; padding:10px 12px; background:#f1f5f9; border-radius:6px;">
+        <strong>Agent Final Claim:</strong>
+        <p style="margin:4px 0 0;">{{ stored.manifest.final_response }}</p>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if replay_report %}
+    <div class="card" id="replay-panel">
+      <h2 style="margin-top:0;">Replay Verification</h2>
+      <p>
+        Status:
+        {% if replay_report.matched %}
+          <span class="badge badge-pass">matched</span>
+        {% else %}
+          <span class="badge badge-fail">diverged</span>
+        {% endif %}
+        &middot; Steps replayed: <strong>{{ replay_report.steps_replayed }}</strong>
+      </p>
+      <table>
+        <thead>
+          <tr><th>Field</th><th>Recorded</th><th>Replayed</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Final Snapshot Hash</td>
+            <td class="mono">{{ replay_report.recorded_final_snapshot_hash }}</td>
+            <td class="mono">{{ replay_report.replayed_final_snapshot_hash }}</td>
+          </tr>
+          {% if replay_report.first_divergence %}
+            <tr class="row-modified">
+              <td>First Divergence (Ordinal {{ replay_report.first_divergence.ordinal }}: {{ replay_report.first_divergence.field }})</td>
+              <td class="mono">{{ replay_report.first_divergence.recorded_value }}</td>
+              <td class="mono">{{ replay_report.first_divergence.replayed_value }}</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="margin-top:0;">Action Timeline</h2>
+      <p class="muted">Click any step to highlight the exact commerce rows changed by that action.</p>
+      {% for ev in events %}
+        {% set ref_keys = [] %}
+        {% for ref in ev.affected_record_refs %}
+          {% set _ = ref_keys.append(ref.table ~ ":" ~ ref.record_id) %}
+        {% endfor %}
+        <div
+          class="step-item {% if selected_step == ev.ordinal %}active{% endif %}"
+          data-ordinal="{{ ev.ordinal }}"
+          data-affected="{{ ref_keys | join(',') }}"
+          onclick="highlightStep(this)"
+        >
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>#{{ ev.ordinal }} <span class="mono">{{ ev.tool }}</span></strong>
+            <span class="badge {% if ev.result.ok %}badge-pass{% else %}badge-fail{% endif %}">
+              {% if ev.result.ok %}ok{% else %}{{ ev.result.error_code or "error" }}{% endif %}
+            </span>
+          </div>
+          <pre class="mono">{{ ev.validated_arguments }}</pre>
+          {% if ev.affected_record_refs %}
+            <div class="muted mono">
+              Affected:
+              {% for ref in ev.affected_record_refs %}
+                {{ ref.table }}:{{ ref.record_id }}{% if not loop.last %}, {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="muted mono">Digest: {{ ev.state_digest[:16] }}...</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Database Record Comparison (Before vs After)</h2>
+      {% for table, rows in table_diffs.items() %}
+        <h3 style="margin:14px 0 6px; text-transform:capitalize;">{{ table }}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Record ID</th>
+              <th>Change</th>
+              <th>Before</th>
+              <th>After</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr
+                data-record-key="{{ row.record_key }}"
+                class="{% if row.change_type == 'added' %}row-added{% elif row.change_type == 'modified' %}row-modified{% endif %} {% if row.record_key in highlighted_keys %}row-highlighted{% endif %}"
+              >
+                <td class="mono">{{ row.record_id }}</td>
+                <td><span class="badge {% if row.change_type == 'unchanged' %}badge-invalid{% else %}badge-warn{% endif %}">{{ row.change_type }}</span></td>
+                <td class="mono">{{ row.before if row.before is not none else "—" }}</td>
+                <td class="mono">{{ row.after if row.after is not none else "—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Grader Verdicts & Row Evidence</h2>
+    {% for v in verdicts %}
+      <div style="margin-bottom:14px;">
+        <h3 style="margin:0 0 6px;">
+          <span class="mono">{{ v.grader_version }}</span>
+          <span class="badge badge-{{ v.outcome.value }}">{{ v.outcome.value }}</span>
+          {% if v.diagnostic_score is not none %}
+            <span class="muted mono">diagnostic={{ "%.2f"|format(v.diagnostic_score) }}</span>
+          {% endif %}
+        </h3>
+        <table>
+          <thead>
+            <tr><th>Check ID</th><th>Category</th><th>Severity</th><th>Result</th><th>Expected vs Observed</th><th>Evidence</th></tr>
+          </thead>
+          <tbody>
+            {% for c in v.checks %}
+              <tr>
+                <td class="mono">{{ c.check_id }}</td>
+                <td>{{ c.category.value }}</td>
+                <td>{{ c.severity.value }}</td>
+                <td>
+                  {% if not c.applicable %}
+                    <span class="badge badge-invalid">n/a</span>
+                  {% elif c.passed is true %}
+                    <span class="badge badge-pass">pass</span>
+                  {% elif c.passed is false %}
+                    <span class="badge badge-fail">fail</span>
+                  {% else %}
+                    <span class="badge badge-review">missing</span>
+                  {% endif %}
+                </td>
+                <td class="mono">
+                  <div>exp: {{ c.expected }}</div>
+                  <div>obs: {{ c.observed }}</div>
+                </td>
+                <td class="mono">
+                  {% for p in c.evidence_pointers %}
+                    <div>{{ p.source.value }}{% if p.table %}: {{ p.table }}/{{ p.record_id }}{% if p.field %}.{{ p.field }}{% endif %}{% endif %}</div>
+                  {% endfor %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2 style="margin-top:0;">Reward Policies (Independent of Verdict)</h2>
+      {% if rewards %}
+        <table>
+          <thead><tr><th>Policy</th><th>Version</th><th>Reward</th><th>Components</th></tr></thead>
+          <tbody>
+            {% for r in rewards %}
+              <tr>
+                <td class="mono">{{ r.policy_name }}</td>
+                <td class="mono">{{ r.policy_version }}</td>
+                <td class="mono"><strong>{{ "%.3f"|format(r.reward_value) }}</strong></td>
+                <td class="mono">{{ r.components }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted">No rewards recorded for this run.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Reviewer Adjudication</h2>
+      {% if decisions %}
+        <table style="margin-bottom:14px;">
+          <thead><tr><th>Reviewer</th><th>Action</th><th>Old → New</th><th>Reason</th></tr></thead>
+          <tbody>
+            {% for d in decisions %}
+              <tr>
+                <td>{{ d.reviewer_id }}{% if d.second_reviewer_id %} (+{{ d.second_reviewer_id }}){% endif %}</td>
+                <td class="mono">{{ d.action.value }}</td>
+                <td><span class="badge badge-{{ d.previous_verdict.value }}">{{ d.previous_verdict.value }}</span> → <span class="badge badge-{{ d.new_verdict.value }}">{{ d.new_verdict.value }}</span></td>
+                <td>{{ d.reason }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+
+      <form method="post" action="/runs/{{ stored.manifest.run_id }}/decisions">
+        <input type="hidden" name="return_to" value="/runs/{{ stored.manifest.run_id }}" />
+        <div style="margin-bottom:8px;">
+          <label for="reviewer_id">Reviewer ID</label>
+          <input type="text" id="reviewer_id" name="reviewer_id" value="kelly" required />
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="action">Decision</label>
+          <select id="action" name="action">
+            {% for a in reviewer_actions %}
+              <option value="{{ a }}">{{ a }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div style="margin-bottom:8px;">
+          <label for="second_reviewer_id">Second Reviewer (optional)</label>
+          <input type="text" id="second_reviewer_id" name="second_reviewer_id" placeholder="optional" />
+        </div>
+        <div style="margin-bottom:10px;">
+          <label for="reason">Reason (preserved with prior verdict)</label>
+          <textarea id="reason" name="reason" rows="2" style="width:100%;" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Record Reviewer Decision</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function highlightStep(el) {
+      document.querySelectorAll(".step-item").forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+      document.querySelectorAll("tr[data-record-key]").forEach(r => r.classList.remove("row-highlighted"));
+      const raw = el.getAttribute("data-affected") || "";
+      if (!raw) return;
+      const keys = new Set(raw.split(",").filter(Boolean));
+      document.querySelectorAll("tr[data-record-key]").forEach(r => {
+        if (keys.has(r.getAttribute("data-record-key"))) {
+          r.classList.add("row-highlighted");
+        }
+      });
+    }
+  </script>
+{% endblock %}

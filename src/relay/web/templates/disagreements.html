@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Disagreement Queue — Relay Trace Inspector{% endblock %}
+{% block content %}
+  <div class="card">
+    <h1 style="margin:0 0 6px;">Disagreement Queue</h1>
+    <p class="muted" style="margin:0;">Runs where graders disagree (for example, blind transcript judge vs database state grader) or evidence requires review.</p>
+  </div>
+
+  {% if not items %}
+    <div class="card">
+      <h2>No open grader disagreements</h2>
+      <p class="muted">Run <span class="mono">make demo</span> to generate the four O2C014 reference attempts, including false success and wrong-customer disagreements.</p>
+    </div>
+  {% else %}
+    {% for item in items %}
+      {% set run = item.summary.stored.manifest %}
+      <div class="card" data-disagreement-run="{{ run.run_id }}">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h2 style="margin:0;">
+            <a href="/runs/{{ run.run_id }}" class="mono">{{ run.run_id }}</a>
+            <span class="muted">({{ run.case_id }} &middot; {{ run.agent_id }})</span>
+          </h2>
+          <a href="/runs/{{ run.run_id }}" class="btn">Open Full Trace</a>
+        </div>
+
+        <p style="margin:10px 0;"><strong>Agent Claim:</strong> {{ run.final_response }}</p>
+
+        <div style="margin-bottom:10px;">
+          <strong>Conflicting Grader Verdicts:</strong>
+          {% for v in item.summary.all_verdicts %}
+            <span class="mono" style="margin-left:10px;">{{ v.grader_version }}:</span>
+            <span class="badge badge-{{ v.outcome.value }}">{{ v.outcome.value }}</span>
+          {% endfor %}
+        </div>
+
+        {% if item.failing_checks %}
+          <table style="margin-bottom:14px;">
+            <thead><tr><th>Failing Check</th><th>Expected</th><th>Observed</th><th>Row Evidence</th></tr></thead>
+            <tbody>
+              {% for c in item.failing_checks %}
+                <tr>
+                  <td class="mono">{{ c.check_id }}</td>
+                  <td class="mono">{{ c.expected }}</td>
+                  <td class="mono">{{ c.observed }}</td>
+                  <td class="mono">
+                    {% for p in c.evidence_pointers %}
+                      {{ p.table or p.source.value }}/{{ p.record_id or "" }}{% if not loop.last %}, {% endif %}
+                    {% endfor %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+
+        {% if item.decisions %}
+          <div style="margin-bottom:12px;">
+            <strong>Recorded Reviewer Decisions:</strong>
+            <ul>
+              {% for d in item.decisions %}
+                <li data-decision-id="{{ d.decision_id }}">
+                  <strong>{{ d.reviewer_id }}</strong> chose <span class="mono">{{ d.action.value }}</span>
+                  ({{ d.previous_verdict.value }} → {{ d.new_verdict.value }}): {{ d.reason }}
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <form method="post" action="/runs/{{ run.run_id }}/decisions" class="filters">
+          <input type="hidden" name="return_to" value="/disagreements" />
+          <div>
+            <label>Reviewer</label>
+            <input type="text" name="reviewer_id" value="kelly" required />
+          </div>
+          <div>
+            <label>Decision</label>
+            <select name="action">
+              {% for a in reviewer_actions %}
+                <option value="{{ a }}">{{ a }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div style="flex:1; min-width:240px;">
+            <label>Reason</label>
+            <input type="text" name="reason" style="width:100%;" placeholder="Explain verdict confirmation or override" required />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Submit Decision</button>
+          </div>
+        </form>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

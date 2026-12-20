@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Relay Trace Inspector{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --pass-bg: #dcfce7; --pass-fg: #166534;
+      --fail-bg: #fee2e2; --fail-fg: #991b1b;
+      --review-bg: #fef3c7; --review-fg: #92400e;
+      --invalid-bg: #e2e8f0; --invalid-fg: #334155;
+      --highlight: #fef08a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    header { background: #0f172a; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header a { color: #e2e8f0; text-decoration: none; margin-left: 16px; font-weight: 500; }
+    header a:hover { color: #fff; text-decoration: underline; }
+    .brand { font-size: 1.1rem; font-weight: 700; color: #fff; margin-left: 0; }
+    main { max-width: 1360px; margin: 24px auto; padding: 0 20px 48px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: start; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; }
+    .badge-pass { background: var(--pass-bg); color: var(--pass-fg); }
+    .badge-fail { background: var(--fail-bg); color: var(--fail-fg); }
+    .badge-review { background: var(--review-bg); color: var(--review-fg); }
+    .badge-invalid { background: var(--invalid-bg); color: var(--invalid-fg); }
+    .badge-warn { background: #ffedd5; color: #9a3412; }
+    .btn { display: inline-block; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); text-decoration: none; cursor: pointer; font-size: 0.88rem; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.83rem; }
+    .row-added { background: #f0fdf4; }
+    .row-modified { background: #fffbeb; }
+    .row-highlighted { outline: 2px solid #ca8a04; background: var(--highlight) !important; }
+    .step-item { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; cursor: pointer; background: #fff; }
+    .step-item.active { border-color: var(--accent); background: #eff6ff; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], select, textarea { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+    pre { margin: 4px 0; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <a href="/" class="brand">Relay Inspector</a>
+    </div>
+    <nav>
+      <a href="/">Runs</a>
+      <a href="/disagreements">Disagreement Queue</a>
+      <a href="/export/comparison">Export Comparison JSON</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
